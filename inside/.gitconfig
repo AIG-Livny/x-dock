@@ -1,3 +1,5 @@
 [alias]
         hist = log @{u} --graph --decorate --oneline -10
         st = status
+[core]
+	pager = cat
