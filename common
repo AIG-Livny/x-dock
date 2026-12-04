@@ -19,12 +19,12 @@ _render_env(){
   grep -v '^#' $DIR/environment_template | envsubst > $ENV_DST
 }
 
-MAKEENV_HELP="Создать базовый файл с переменными окружения. Используется при сборке образа"
+MAKEENV_HELP="Generate the base environment variables file, used when building the image"
 makeenv(){
   _render_env $DIR/inside/environment
 }
 
-MAKEIMG_HELP="Пересобрать docker образ оружения"
+MAKEIMG_HELP="Rebuild the docker image of the environment"
 makeimg(){
   CONTAINER=$PREFIX-image-builder
 
@@ -78,7 +78,7 @@ _instance_names(){
     "$@" | grep -E "^$PREFIX-[0-9]+$" || true
 }
 
-GETNO_HELP="Получить полный номер экземпляра из его части или по пути $APP_NAME на хосте"
+GETNO_HELP="Resolve the full instance number from a part of it or from the host path of $APP_NAME"
 getno(){
   # Если аргумента нет, то проверим, возможно у нас единственный экземпляр и можно взять его
   if [ -z "$1" ]; then
@@ -142,13 +142,13 @@ _open_term(){
   docker exec -it -u $DOCK_USER "$1" bash -c "source /etc/environment && bash"
 }
 
-TERM_HELP="[id?] - Открыть терминал окружения выбранного экземпляра"
+TERM_HELP="[id?] - Open a terminal in the selected environment instance"
 term(){
   INSTANCE_NO=$(getno $2)
   _open_term $PREFIX-$INSTANCE_NO
 }
 
-CLEAN_HELP="Удалить все контейнеры принадлежащие $APP_NAME-dock"
+CLEAN_HELP="Remove all containers owned by $APP_NAME-dock"
 clean(){
   LIST=$(docker ps -a --filter label=$PREFIX -q)
   if [ -z "$LIST" ]; then
@@ -157,7 +157,7 @@ clean(){
   docker rm -f $LIST
 }
 
-LIST_HELP="Перечислить все образы и контейнеры принадлежащие $APP_NAME-dock"
+LIST_HELP="List all images and containers owned by $APP_NAME-dock"
 list(){
   LIST=$(docker ps -a --filter label=$PREFIX.path -q)
   if [ -z "$LIST" ]; then
@@ -167,13 +167,13 @@ list(){
   docker inspect --format "$FORMAT" $(docker ps -a --filter label=$PREFIX.path -q)
 }
 
-GETIP_HELP="[id?] - Получить ip адрес контейнера-окружения из экземпляра"
+GETIP_HELP="[id?] - Print the ip address of the environment container"
 getip(){
   NO=$(getno $2)
   docker inspect -f '{{range.NetworkSettings.Networks}}{{.IPAddress}}{{end}}' $PREFIX-$NO
 }
 
-UPGRADE_HELP="[id?] - Обновить образ из выбранного контейнера"
+UPGRADE_HELP="[id?] - Update the image from the selected container"
 upgrade(){
   NO=$(getno $2)
   CONTAINER=$PREFIX-$NO
@@ -184,19 +184,19 @@ upgrade(){
   docker commit $CONTAINER $IMAGE_NAME
 }
 
-EXEC_HELP="[id] [cmd] - Запустить команду внутри контейнера в интерактивном режиме"
+EXEC_HELP="[id] [cmd] - Run a command inside the container in interactive mode"
 exec(){
   NO=$(getno $2)
   docker exec -i -u $DOCK_USER $PREFIX-$NO bash -c "source /etc/environment && $3"
 }
 
-DEXEC_HELP="[id] [cmd] - Запустить команду внутри контейнера в detached режиме"
+DEXEC_HELP="[id] [cmd] - Run a command inside the container in detached mode"
 dexec(){
   NO=$(getno $2)
   docker exec -d -u $DOCK_USER $PREFIX-$NO bash -c "source /etc/environment && $3"
 }
 
-KILL_HELP="[id?] - Удалить выбранный экземпляр"
+KILL_HELP="[id?] - Remove the selected instance"
 kill(){
   NO=$(getno $2)
   # Удаляем все контейнеры экземпляра (окружение и вспомогательные, например базы),
@@ -213,7 +213,7 @@ _get_functions(){
   declare -F | awk '{print $3}' | grep -vE '^_' | xargs | sort
 }
 
-HELP_HELP="Справка"
+HELP_HELP="Show this help"
 help(){
   FUNCTIONS=$(_get_functions)
 
@@ -227,7 +227,7 @@ help(){
   done
 }
 
-INSTALL_HELP="Установить $APP_NAME-dock в систему"
+INSTALL_HELP="Install $APP_NAME-dock into the system"
 install(){
   #Cимвольная ссылка на dock, чтобы попало в PATH
   mkdir -p ~/.local/bin
@@ -247,7 +247,7 @@ install(){
   echo "installed"
 }
 
-UNINSTALL_HELP="Удалить $APP_NAME-dock из системы"
+UNINSTALL_HELP="Remove $APP_NAME-dock from the system"
 uninstall(){
   rm -f ~/.local/bin/$APP_NAME-dock
   USER_COMP_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/bash-completion/completions"

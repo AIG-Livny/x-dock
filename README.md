@@ -1,47 +1,51 @@
 # x-dock
-Утилита для создания стандартизированного Docker-окружения под конкретное приложение. Позволяет быстро развернуть среду разработки и подключиться к ней через SSH или VS Code Remote.
+A utility for creating a standardized Docker development environment for a specific application. Bring the
+environment up quickly and connect to it over SSH or VS Code Remote.
 
-Зачем нужно Docker-окружение для разработчика?
-- Воспроизводимость: при смене ОС или компьютера рабочее окружение восстанавливается одной командой.
-- Единообразие: все пути к файлам и зависимости фиксированы и заранее известны.
-- Готовность к работе: всё необходимое настроено «из коробки».
-- Изоляция: среда разработки не засоряет хостовую систему.
-- Синхронизация: вся команда использует идентичные настройки независимо от конфигурации личных ПК.
+Why does a developer need a Docker environment?
+- Reproducibility: after a change of OS or computer the working environment is restored by one command.
+- Consistency: all file paths and dependencies are fixed and known in advance.
+- Ready to work: everything needed is configured out of the box.
+- Isolation: the development environment does not clutter the host system.
+- Synchronization: the whole team uses identical settings regardless of the configuration of personal PCs.
 
-# Инструкция
+# Instructions
 
-## Создание своего my-app-dock
-Эта часть является ядром и предполагается, что будет включаться в каждый my-app-dock как submodule
-Вместо x в имени "x-dock" подставляется имя вашего приложения.
+## Creating your own my-app-dock
+This part is the core and is meant to be included into every my-app-dock as a submodule.
+Instead of `x` in "x-dock" the name of your application is used.
 
-- Создайте папку проекта и инициализируйте репозиторий: `git init`.
-- Добавьте ядро как субмодуль: `git submodule add https://github.com/AIG-Livny/x-dock.git common`
-- Скопируйте структуру файлов из папки example.
-- Настройте конфигурацию под свои задачи.
-- Выполните ./dock install. После этого в системе появится глобальная команда my-app-dock.
+- Create the project folder and initialize the repository: `git init`.
+- Add the core as a submodule: `git submodule add https://github.com/AIG-Livny/x-dock.git common`
+- Copy the file structure from the `example` folder.
+- Adjust the configuration to your needs.
+- Run `./dock install`, after that the global `my-app-dock` command appears in the system.
 
-Полный список функций доступен по команде my-app-dock help.
+The full list of commands is printed by `my-app-dock help`.
 
-Список функций выводится командой `my-app-dock help`
+## First use
 
-## Первое использование
+Before you start, prepare the image:
 
-Перед началом работы необходимо подготовить образ:
+- Build the image with `my-app-dock makeimg` (or get a ready one from colleagues).
+- Switch to the folder of the main application.
+- Start the environment with `my-app-dock ins`.
+- `ins` (instance) is a function in your own code that deploys the container.
 
-- Соберите образ командой my-app-dock makeimg (или получите готовый у коллег).
-- Перейдите в папку с основным приложением.
-- Запустите окружение командой my-app-dock ins.
-- ins (instance) — это функция в вашем коде, которая разворачивает контейнер.
+## Everyday use
 
-## Повседневное использование
+- `my-app-dock ins` opens a terminal in a started container.
+- Or connect to the VSCode server
+- `my-app-dock clean` removes all containers owned by `my-app-dock`, `my-app-dock kill [id]` removes a specific one
 
-- `my-app-dock ins` открывает терминал в запущенном контейнере.
-- Либо подключитесь к серверу VSCode
-- `my-app-dock clean` удалит все контейнеры принадлежащие `my-app-dock`. Либо `my-app-dock kill [id]` для удаления конкретного
-
-## Разработка
-Если приходится часто пересобирать образ, то можно использовать apt-cacher-ng, это кеширующий прокси для пакетов убунты. На хосте
+## Development
+If the image has to be rebuilt often, use apt-cacher-ng, a caching proxy for Ubuntu packages. On the host:
 ```
 sudo apt install apt-cacher-ng
 ```
-Все автоматически поднимется, а x-dock его подхватит во время выполнения следующего apt install внутри контейнера. Посмотреть что закешировано можно в /var/cache/apt-cacher-ng
+Everything comes up automatically and x-dock picks the proxy up during the next `apt install` inside the
+container. What has been cached can be seen in /var/cache/apt-cacher-ng
+
+## Conventions
+Everything the tool writes to the console — help strings, messages, errors — is in English, regardless of
+the language used in the code comments.

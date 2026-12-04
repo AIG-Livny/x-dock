@@ -7,7 +7,7 @@ DIR=$(dirname $(readlink -f $0))
 source $DIR/config
 
 # Пример кастомной команды
-INS_HELP="Запустить экземпляр. Требуется быть в папке с $APP_NAME для запуска"
+INS_HELP="Start an instance. Run it from the $APP_NAME folder"
 ins(){
   # Минимальная проверка, что находимся в папке приложения
   if [ ! -f "README.md" ] || ! grep -q "$APP_NAME" README.md; then
