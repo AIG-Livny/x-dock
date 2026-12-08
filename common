@@ -184,16 +184,20 @@ upgrade(){
   docker commit $CONTAINER $IMAGE_NAME
 }
 
-EXEC_HELP="[id] [cmd] - Run a command inside the container in interactive mode"
+EXEC_HELP="[id] [cmd...] - Run a command inside the container in interactive mode"
 exec(){
   NO=$(getno $2)
-  docker exec -i -u $DOCK_USER $PREFIX-$NO bash -c "source /etc/environment && $3"
+  shift 2
+  if [ $# -eq 0 ]; then echo "No command given" >&2; return 1; fi
+  docker exec -i -u $DOCK_USER $PREFIX-$NO bash -c "source /etc/environment && $*"
 }
 
-DEXEC_HELP="[id] [cmd] - Run a command inside the container in detached mode"
+DEXEC_HELP="[id] [cmd...] - Run a command inside the container in detached mode"
 dexec(){
   NO=$(getno $2)
-  docker exec -d -u $DOCK_USER $PREFIX-$NO bash -c "source /etc/environment && $3"
+  shift 2
+  if [ $# -eq 0 ]; then echo "No command given" >&2; return 1; fi
+  docker exec -d -u $DOCK_USER $PREFIX-$NO bash -c "source /etc/environment && $*"
 }
 
 KILL_HELP="[id?] - Remove the selected instance"
